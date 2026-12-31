@@ -11,6 +11,7 @@
 , gnugrep
 , gnused
 , libx11
+, libxrandr
 , libnotify
 , p7zip
 , util-linux
@@ -39,16 +40,17 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./bogart ./icon.png ./bars.c ./frame.c ];
+    fileset = lib.fileset.unions [ ./bogart ./icon.png ./bars.c ./frame.c ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
-  buildInputs = [ libx11 ];
+  buildInputs = [ libx11 libxrandr ];
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
     $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
     runHook postBuild
   '';
 
@@ -72,11 +74,12 @@ stdenv.mkDerivation {
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/bogart.png
     install -Dm755 bars $out/libexec/bogart/bars
     install -Dm755 frame.so $out/libexec/bogart/frame.so
+    install -Dm755 cover $out/libexec/bogart/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/bogart ${lib.escapeShellArgs wrapperArgs} --set BOGART_BARS $out/libexec/bogart/bars --set BOGART_FRAME $out/libexec/bogart/frame.so
+    wrapProgram $out/bin/bogart ${lib.escapeShellArgs wrapperArgs} --set BOGART_BARS $out/libexec/bogart/bars --set BOGART_FRAME $out/libexec/bogart/frame.so --set BOGART_COVER $out/libexec/bogart/cover
   '';
 
   meta = {
