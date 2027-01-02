@@ -18,6 +18,8 @@
 , xdotool
 , xwayland
 , zenity
+, fluidsynth
+, soundfont-generaluser-gs
   # Where the game is kept, e.g. "$HOME/Games/Bogart".
   # null: ~/.local/share/bogart
 , gameFolder ? null
@@ -27,7 +29,7 @@ let
   wrapperArgs = [
     "--set" "BOGART_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
-      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity fluidsynth
     ])
   ] ++ lib.optionals (gameFolder != null) [
     # Double quotes, so that $HOME in it works.
@@ -79,7 +81,7 @@ stdenv.mkDerivation {
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/bogart ${lib.escapeShellArgs wrapperArgs} --set BOGART_BARS $out/libexec/bogart/bars --set BOGART_FRAME $out/libexec/bogart/frame.so --set BOGART_COVER $out/libexec/bogart/cover
+    wrapProgram $out/bin/bogart ${lib.escapeShellArgs wrapperArgs} --set BOGART_BARS $out/libexec/bogart/bars --set BOGART_FRAME $out/libexec/bogart/frame.so --set BOGART_COVER $out/libexec/bogart/cover --set BOGART_SOUNDFONT ${soundfont-generaluser-gs}/share/soundfonts/GeneralUser-GS.sf2
   '';
 
   meta = {
